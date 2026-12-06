@@ -1,25 +1,32 @@
-# Dependabot — SOLO parches de seguridad, ⊥ actualizaciones de rutina.
+# Dependabot — SOLO seguridad, agrupada. Sin PRs de rutina (`open-pull-requests-limit: 0`).
 #
-# Por que asi: con 22 repos, activar las actualizaciones de rutina genera una
-# lluvia de PRs que se termina ignorando -- y un Dependabot ignorado es peor que
-# no tenerlo, porque tapa las alertas que si importan.
-#
-# `open-pull-requests-limit: 0` desactiva los PRs de version programados.
-# Los PRs de SEGURIDAD (Dependabot security updates) NO dependen de este archivo
-# y se siguen creando igual: se activan en
-#   Settings -> Code security -> Dependabot security updates
-#
-# Ver guarnold-hub/TODO.md, Fase 1.
+# La rama por defecto del repo es `dev` (Settings -> Branches) y por eso NO hay `target-branch`:
+#   - Los PRs de seguridad van siempre a la rama por defecto y GitHub no deja cambiarlo. Con `main`
+#     por defecto caian en `main`, cada uno con su preview de Netlify.
+#   - Una entrada con `target-branch` deja de aplicar a los PRs de seguridad.
+#   - Netlify solo arma previews de los PRs contra la rama de produccion (`main`): un PR de
+#     Dependabot contra `dev` no gasta builds.
+# Resultado: como mucho un PR de seguridad por ecosistema, contra `dev`. Se integra en `dev` y
+# llega a `main` en el PR del owner. Los PRs de seguridad no cuentan para el limite.
+# Si el repo todavia tiene `main` por defecto: `gh repo edit --default-branch dev`.
 version: 2
 updates:
-  - package-ecosystem: "npm"
-    directory: "/"
+  - package-ecosystem: 'npm'
+    directory: '/'
     schedule:
-      interval: "monthly"
+      interval: 'monthly'
     open-pull-requests-limit: 0
-    # Seguridad: todas las alertas juntas en UN PR, ⊥ uno por paquete.
-    # Cada merge a main = un deploy en Netlify; 20 PRs sueltos = 20 builds.
     groups:
       seguridad:
-        applies-to: "security-updates"
-        patterns: ["*"]
+        applies-to: 'security-updates'
+        patterns: ['*']
+
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'monthly'
+    open-pull-requests-limit: 0
+    groups:
+      seguridad:
+        applies-to: 'security-updates'
+        patterns: ['*']
