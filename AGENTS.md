@@ -11,7 +11,7 @@ Score keeper for Argentine card games (Truco, Escoba, Generala...).
 ## Hard rules (non-negotiable)
 
 - **⊥ `git push` to `main`.** To `dev` only if the owner asks. The owner pushes on their own: ⊥ remind them; `git fetch` before claiming ahead/behind.
-- dev→main PR is opened only when the owner asks for the merge; that authorization covers that PR only.
+- El PR de `dev` a `main` se abre solo cuando el owner pide el merge y lo siguiente es mergearlo. Un PR abierto corre GitHub Actions en cada push a `dev` y los minutos son limitados: un PR que queda esperando los gasta sin motivo. No se abre «para ir adelantando» ni «para que quede listo». La autorización del owner vale solo para ese PR.
 - Branches: `main` = stable/prod · `dev` = daily work (default). ⊥ commit straight to `main`.
 - **Done = all 3, actually run (⊥ assumed):** build clean · lint clean (where configured) · tests green (where they exist).
   Fails → report the real output. ⊥ `--no-verify` to dodge a hook.
@@ -26,7 +26,26 @@ Score keeper for Argentine card games (Truco, Escoba, Generala...).
 - Owner's generic rules: `D:/Repositorios_GitHub/guarnold-hub/.claude/memory/` → start at `MEMORY.md`.
   Path ⊥ exists (other machine / external dev) → skip it, this file stands alone.
 - What this project does → `README.md` here.
-- Tasks, pendings, day-to-day state → **GuarNote**, via its MCP `guarnote` (configured at user level). ⊥ `TODO.md` of pendings, ⊥ files in `.agents/tasks/`. GuarNote project: `list_projects` by this repo's name; not found → ask the owner, ⊥ create it. MCP unavailable → tell the owner, ⊥ write the task to a file. Format, states & flow: `guarnold-hub/base-proyectos/docs/guides/tareas-en-guarnote.md`.
+
+## Tareas → GuarNote
+
+Proyecto en GuarNote: ScoreMaster
+`project_id`: `4d9ba6b6-2d38-487a-a9bc-d161d2be73de`
+
+Las tareas, los pendientes y su estado viven en GuarNote y se leen y escriben con su MCP (`mcp__guarnote__*`). No se crean `TODO.md` de pendientes ni archivos en `.agents/tasks/` (los que haya son historial de solo lectura).
+
+Cómo se usa:
+1. El `project_id` de arriba se pasa en **cada** llamada (`list_tasks`, `get_task`, `create_task`, `update_task`, `add_task_comment`). El token cubre toda la cuenta: sin `project_id` la llamada falla. Si el id no sirve, `list_projects` y buscar el título exacto.
+2. Los estados son `planning`, `todo`, `doing`, `qa`, `done` y `canceled`. `in_progress`, `partial` y `blocked` no son estados: son el prefijo del comentario que se agrega en cada transición.
+3. El número lo asigna la base. `#2026-0123` es `task_number: 123`.
+
+Quién carga: la sesión principal. Un subagente no carga tareas por su cuenta: devuelve los pendientes en su informe. Solo lo hace si el pedido se lo indica y trae el `project_id`.
+
+Si el MCP no responde: anotar en `.borrador-guarnote.md` (excluido en `.git/info/exclude`), seguir trabajando y avisar al owner. Cuando vuelve, se cargan las tareas y se borra el archivo.
+
+Al cerrar un trabajo, los pendientes importantes se cargan con `create_task` sin preguntar y se avisan los números.
+
+Formato, estados y flujo completos: `docs/guides/tareas-en-guarnote.md` (si el repo no la tiene, está en `base-proyectos/docs/guides/` del hub).
 
 ## Learnings
 
