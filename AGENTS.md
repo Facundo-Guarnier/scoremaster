@@ -27,6 +27,14 @@ Score keeper for Argentine card games (Truco, Escoba, Generala...).
   Path ⊥ exists (other machine / external dev) → skip it, this file stands alone.
 - What this project does → `README.md` here.
 
+## Convenciones del proyecto
+
+- **Qué es:** anotador de puntaje para juegos de cartas argentinos (Truco, Escoba, Generala...). Diseño Mobile-First y responsive.
+- **Reutilización sobre creación:** antes de crear un componente, buscar uno parecido y adaptarlo por props.
+- **Mobile-First:** clases base para móvil; breakpoints de Tailwind para pantallas grandes.
+- **Feedback al usuario** claro en acciones clave; errores con mensajes claros.
+- Comunicar en el chat, no con comandos de terminal (`Write-Host`, `echo`).
+
 ## Tareas → GuarNote
 
 Proyecto en GuarNote: ScoreMaster
