@@ -26,11 +26,11 @@
 
 ## 🚀 Instalación
 
-**Requisitos:** Node.js 18+
+**Requisitos:** Node.js 20+
 
 ```bash
 # Clonar el repositorio
-git clone https://github.com/tu-usuario/scoremaster.git
+git clone https://github.com/Facundo-Guarnier/scoremaster.git
 cd scoremaster
 
 # Instalar dependencias
@@ -40,7 +40,7 @@ npm install
 npm run dev
 ```
 
-La aplicación estará disponible en `http://localhost:5173`
+La aplicación estará disponible en `http://localhost:3002`
 
 ---
 
@@ -72,7 +72,7 @@ scoremaster/
 ├── public/            # Archivos estáticos (favicon, imágenes)
 ├── src/
 │   ├── components/
-│   │   ├── common/    # Componentes reutilizables (Navbar, Footer)
+│   │   ├── common/    # Componentes reutilizables (AlertDialog, BrandFooter, FloatingThemeToggle)
 │   │   ├── layout/    # Layouts de la aplicación
 │   │   └── *Counter.tsx   # Contadores específicos por juego
 │   ├── context/       # Context API (tema, estado del juego)
