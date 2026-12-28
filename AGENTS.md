@@ -10,7 +10,8 @@ Anotador de puntaje para juegos de cartas argentinos: Truco, Escoba, Generala, M
 ## Estructura y comandos
 
 - Código en `src/`: `pages/` (Home, Menu, GameSetup, Game, History, Contact), `components/` (un contador y un diálogo por juego, más `common/` y `layout/`), `context/` (estado de la partida y tema), `types/game.ts` y `utils/`.
-- `npm run dev` · `npm run build` · `npm run preview`. No hay linter ni tests configurados: «listo» = el build pasa.
+- `npm run dev` · `npm run typecheck` · `npm run build` · `npm run preview`. No hay linter ni tests configurados: «listo» = typecheck y build pasan.
+- El PR a `main` corre gitleaks, typecheck y build (`.github/workflows/`), y solo se mergea con «Listo para main» en verde; un push a `dev` no corre nada.
 
 <!-- flujo-comun:inicio -->
 ## Flujo de trabajo común

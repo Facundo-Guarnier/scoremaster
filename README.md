@@ -49,6 +49,7 @@ La aplicación estará disponible en `http://localhost:3002`
 | Comando | Descripción |
 |---------|-------------|
 | `npm run dev` | Inicia el servidor de desarrollo |
+| `npm run typecheck` | Revisa los tipos |
 | `npm run build` | Genera la build de producción |
 | `npm run preview` | Previsualiza la build de producción |
 

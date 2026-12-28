@@ -1,0 +1,74 @@
+name: CI
+
+# Los controles del PR a `main`. Lo llama `pr-main.yml`, siempre y entero, también con cambios solo de docs.
+# 💸 Un push a `dev` ⊥ corre NADA: todo va en el PR a `main`. Abrirlo al final, con todo listo y probado en
+# local, porque cada push con el PR abierto vuelve a correr todo.
+# Hoy el repo ⊥ tiene linter ni tests. Lo que se sume a `package.json` se agrega acá.
+# 🔗 guarnold-hub/base-proyectos/docs/guides/ci-minutos.md
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit a probar (el final del PR, con `main` integrado).
+        type: string
+        required: true
+
+# El token por defecto viene con permisos de ESCRITURA en muchos repos. Declararlo de solo lectura
+# acota el daño si una action comprometida corre acá: ⊥ puede pushear, ⊥ puede abrir releases.
+permissions:
+  contents: read
+
+# Grupo propio: llamado desde el PR, `github.workflow` sería el nombre de `pr-main.yml` ∴ los llamados se cancelarían
+# entre sí. Ahí manda la `concurrency` de `pr-main.yml`.
+concurrency:
+  group: ci-${{ inputs.ref && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+env:
+  GITLEAKS_VERSION: "8.30.1"
+  # sha256 de gitleaks_8.30.1_linux_x64.tar.gz, tomado de gitleaks_8.30.1_checksums.txt del release.
+  GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+
+jobs:
+  # ⊥ ponerle un `if` a un job de acá: salteado contaría como aprobado. Quién los corre lo decide el que llama.
+  verificar:
+    name: Secretos, tipos y build
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # gitleaks recorre los commits que `main` no tiene
+          ref: ${{ inputs.ref }}
+
+      # Va primero y corta el job: así el rojo sale en segundos, antes de que otro push cancele la corrida.
+      # Escanea TODO lo que `main` ⊥ tiene, ⊥ solo el último push. El pre-commit ya corre gitleaks, pero se salta
+      # con `--no-verify`; este es el control que no se puede saltear. Binario oficial del release con
+      # sha256 fijado (⊥ gitleaks-action: su licencia pide cuenta paga en orgs). Falsos positivos: por
+      # fingerprint, en `.gitleaksignore`.
+      - name: Secretos en lo que no está en main (gitleaks)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --no-banner --redact --log-opts="origin/main..HEAD" .
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          # En la VM del server el caché de npm ya está en disco: subirlo a GitHub tarda minutos.
+          cache: ${{ !vars.CI_RUNNER && 'npm' || '' }}
+          package-manager-cache: ${{ !vars.CI_RUNNER }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      # `vite build` ⊥ mira los tipos: sin este paso, un error de tipos llega a `main`.
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
